@@ -1,32 +1,15 @@
 getgenv().DS = "discord.gg/bJFF653nK"
-
-if getgenv().adk_loaded then
-    return
-end
-
-local Luarmor = loadstring(game:HttpGet("https://sdkapi-public.luarmor.net/library.lua"))()
-
 local Games = {
-    ["10200395747"] = {id = "c6ccaebf880f5614ee1121cfb0e10740"}, -- gag2
-    ["6035872082"]  = {id = "8f607144fa2a449f600b0cf7a0852597"}, -- rivals
-    ["66654135"]    = {id = "6223a21ff3757d564b1911e94270a98e"}, -- mm2
-    ["10144280947"] = {id = "c2bda132c0248cfe3f90b98e16d5975e"}, -- monke
-    ["9855761734"]  = {id = "a429d0a4fefdca4f72725e2158ce3e0d"}, -- sandieo
-    ["9584852943"]  = {id = "7124692d8300ccbd8eb76179ad91f4a7"}, -- keyboard
+    ["10200395747"] = "c6ccaebf880f5614ee1121cfb0e10740",
+    ["6035872082"] = "8f607144fa2a449f600b0cf7a0852597",
+    ["66654135"] = "6223a21ff3757d564b1911e94270a98e",
+    ["10144280947"] = "c2bda132c0248cfe3f90b98e16d5975e",
+    ["9855761734"] = "a429d0a4fefdca4f72725e2158ce3e0d",
+    ["9584852943"] = "7124692d8300ccbd8eb76179ad91f4a7",
 }
-
-local currentGame = Games[tostring(game.GameId)]
-
-if currentGame then
-    getgenv().adk_loaded = true
-    Luarmor.script_id = currentGame.id
+local gameId = tostring(game.GameId)
+if Games[gameId] then
+    local Luarmor = loadstring(game:HttpGet("https://sdkapi-public.luarmor.net/library.lua"))()
+    Luarmor.script_id = Games[gameId]
     Luarmor.load_script()
-else
-    pcall(function()
-        game:GetService("StarterGui"):SetCore("SendNotification", {
-            Title = "ADK Hub",
-            Text = "هذه اللعبة غير مدعومة حالياً.",
-            Duration = 5
-        })
-    end)
 end
