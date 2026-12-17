@@ -1,15 +1,1542 @@
-getgenv().DS = "discord.gg/bJFF653nK"
-local Games = {
-    ["10200395747"] = "c6ccaebf880f5614ee1121cfb0e10740",
-    ["6035872082"] = "8f607144fa2a449f600b0cf7a0852597",
-    ["66654135"] = "6223a21ff3757d564b1911e94270a98e",
-    ["10144280947"] = "c2bda132c0248cfe3f90b98e16d5975e",
-    ["9855761734"] = "a429d0a4fefdca4f72725e2158ce3e0d",
-    ["9584852943"] = "7124692d8300ccbd8eb76179ad91f4a7",
-}
-local gameId = tostring(game.GameId)
-if Games[gameId] then
-    local Luarmor = loadstring(game:HttpGet("https://sdkapi-public.luarmor.net/library.lua"))()
-    Luarmor.script_id = Games[gameId]
-    Luarmor.load_script()
+-- ADK HUB + TTJY Studio Loader (Keyless Integrated)
+if not game:IsLoaded() then
+	game.Loaded:Wait()
 end
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TS = game:GetService("TweenService")
+local Http = game:GetService("HttpService")
+local RS = game:GetService("ReplicatedStorage")
+local RunS = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+local Lighting = game:GetService("Lighting")
+local CoreGui = game:GetService("CoreGui")
+local Workspace = game:GetService("Workspace")
+
+while not Players.LocalPlayer do
+	task.wait()
+end
+local LP = Players.LocalPlayer
+local DISCORD_INVITE = "https://discord.gg/783xPRJWuE"
+local TTJY_DISCORD = "https://discord.gg/G7CX2rD9p2"
+
+local okHui, HUI = pcall(function()
+	return gethui and gethui()
+end)
+if not (okHui and HUI) then
+	HUI = CoreGui
+end
+
+local G = (getgenv and getgenv()) or _G or shared
+if G.HAPL and G.HAPL.Unload then
+	pcall(G.HAPL.Unload)
+end
+
+local H = { conns = {}, insts = {}, alive = true, paused = false, loaderStarted = false }
+G.HAPL = H
+G.GG = G
+
+local function conn(sig, f)
+	local c = sig:Connect(function(...)
+		pcall(f, ...)
+	end)
+	H.conns[#H.conns + 1] = c
+	return c
+end
+
+local function inst(cls, p, parent)
+	local i = Instance.new(cls)
+	for k, v in pairs(p or {}) do
+		i[k] = v
+	end
+	if parent then
+		i.Parent = parent
+	end
+	return i
+end
+
+local function loop(dt, f)
+	task.spawn(function()
+		while H.alive do
+			if not H.paused then
+				pcall(f)
+			end
+			task.wait(type(dt) == "function" and dt() or dt)
+		end
+	end)
+end
+
+function H.Unload()
+	H.alive = false
+	for _, c in ipairs(H.conns) do
+		pcall(c.Disconnect, c)
+	end
+	for _, i in ipairs(H.insts) do
+		pcall(i.Destroy, i)
+	end
+end
+
+----------------------------------------------------------------- settings (auto-saved)
+local S = {
+	AutoSpecials = false,
+	SpeedPick = "Fastest unlocked",
+	WaveReset = 0,
+	LowFx = false,
+	GearAb = false,
+	Queue = false,
+	Order = "WorldBoss,GuildBoss,BossRush,Raid,ElemRush,Arena,Dungeon,Story",
+	Story = "Off",
+	StoryDiff = "Auto",
+	StoryStage = 1,
+	PowerGate = 80,
+	Retry = true,
+	RestAfter = 3,
+	RestMins = 10,
+	Revive = false,
+	ReviveKeep = 0,
+	ReviveMax = 5,
+	Raid = false,
+	RaidBoss = "First unlocked",
+	RaidDiff = "NORMAL",
+	Rush = false,
+	RushPick = "First",
+	RushBank = 0,
+	Elem = false,
+	ElemBoss = "Any",
+	WB = false,
+	GBoss = false,
+	SecretFight = false,
+	SecretPower = true,
+	Arena = false,
+	ArenaMax = 110,
+	Dungeon = false,
+	DungeonDiff = 1,
+	Summon = false,
+	Banner = "Standard",
+	Tier = "Normal",
+	Batch = 10,
+	GemReserve = 5000,
+	SummonMax = 0,
+	StopMythic = true,
+	Want = "",
+	FreeSummon = false,
+	SkipAnim = false,
+	GemCap = 0,
+	BestTeam = false,
+	TeamMode = "Meta (2 front, healer, damage)",
+	SwapLevel = 0,
+	AutoLevel = false,
+	LevelWho = "Team",
+	TargetLevel = 0,
+	LevelOrder = "Lowest first",
+	Awaken = false,
+	Dupes = false,
+	Medals = false,
+	Bond = false,
+	Skill = false,
+	SkillPath = "Branch 1 first",
+	ScrollKeep = 0,
+	EquipGear = false,
+	UpgradeGear = false,
+	UpgradeMin = 1,
+	Reforge = false,
+	ReforgeTier = 3,
+	Salvage = false,
+	SalvageMax = 1,
+	OreKeep = 0,
+	Crests = false,
+	CrestRarity = 3,
+	CrestKeep = 0,
+	Hatch = false,
+	EggKeep = 0,
+	HatchBatch = 1,
+	Beast = false,
+	EquipPet = false,
+	Fuse = false,
+	SellPets = false,
+	KeepPets = 2,
+	KeepShiny = true,
+	Cook = false,
+	Meal = "",
+	MealKeep = 1,
+	Eat = false,
+	GuildDaily = false,
+	Donate = 0,
+	GuildClaims = false,
+	GuildShop = false,
+	GuildShopItems = "ekey,scroll,ore,crest,egg",
+	TokenKeep = 0,
+	JoinGuild = false,
+	GuildId = "",
+	Tavern = false,
+	TavernMax = 24,
+	ProtectTeam = true,
+	Claims = false,
+	LootBags = false,
+	Codes = "",
+	ArenaShop = false,
+	ArenaShopItems = "gems,scroll,crest,egg,mtoken",
+	Gifts = false,
+	Tutorial = false,
+	Panel = true,
+	Notify = true,
+	AntiAFK = true,
+	ReloadTP = true,
+	No3D = false,
+}
+
+local CFG = "AnimePixelLegendsHub.json"
+pcall(function()
+	if isfile and readfile and isfile(CFG) then
+		local t = Http:JSONDecode(readfile(CFG))
+		for k, v in pairs(t) do
+			if S[k] ~= nil and type(v) == type(S[k]) then
+				S[k] = v
+			end
+		end
+	end
+end)
+H.S = S
+
+local function save()
+	pcall(function()
+		if writefile then
+			writefile(CFG, Http:JSONEncode(S))
+		end
+	end)
+end
+
+----------------------------------------------------------------- ADK HUB UI
+local Translations = {
+	en = {
+		catMain = "MAIN",
+		catSystem = "SYSTEM",
+		tabHome = "Home",
+		tabSettings = "Settings",
+		searchPlaceholder = "👻 Search...",
+		statusTitle = "❓ Status",
+		statusIdle = "Status: Active (ADK HUB + TTJY Keyless)",
+		statusCash = "Anti-AFK: %s | 3D Off: %s | Auto-Save: ON",
+		statusEggs = "GameId: %d | PlaceId: %d",
+		kaitunTitle = "⭐ TTJY Loader: %s",
+		runLoaderBtn = "▶ Run TTJY Loader",
+		loaderRunning = "⏳ Loading TTJY (%d%%)...",
+		loaderReady = "✅ TTJY Loaded (Keyless)",
+		creditsTitle = "© ADK HUB Credits & Discord",
+		creditsOwner = "All rights reserved © ADK HUB (TTJY Integrated)",
+		discordLabel = "Discord: discord.gg/783xPRJWuE",
+		copyBtn = "📋 Copy Link",
+		copiedBtn = "✅ Copied!",
+		settingsTitle = "⚙️ Language & Hub Settings",
+		languageDesc = "Choose Hub Language:",
+		topBarFormat = "🟡 ADK HUB   FPS %d   PING %dms   TIME %02d:%02d",
+		on = "ON",
+		off = "OFF",
+	},
+	ar = {
+		catMain = "الرئيسية",
+		catSystem = "النظام",
+		tabHome = "الرئيسية",
+		tabSettings = "الإعدادات",
+		searchPlaceholder = "👻 بحث...",
+		statusTitle = "❓ الحالة",
+		statusIdle = "الحالة: نشط (ADK HUB + TTJY بدون مفتاح)",
+		statusCash = "منع الخمول: %s | إيقاف 3D: %s | الحفظ: مفعل",
+		statusEggs = "GameId: %d | PlaceId: %d",
+		kaitunTitle = "⭐ لودر TTJY: %s",
+		runLoaderBtn = "▶ تشغيل لودر TTJY",
+		loaderRunning = "⏳ جاري تحميل TTJY (%d%%)...",
+		loaderReady = "✅ تم تحميل TTJY (بدون مفتاح)",
+		creditsTitle = "© حقوق ADK HUB والديسكورد",
+		creditsOwner = "جميع الحقوق محفوظة © ADK HUB (مدمج TTJY)",
+		discordLabel = "الديسكورد: discord.gg/783xPRJWuE",
+		copyBtn = "📋 نسخ الرابط",
+		copiedBtn = "✅ تم النسخ!",
+		settingsTitle = "⚙️ إعدادات اللغة والواجهة",
+		languageDesc = "اختر لغة الواجهة:",
+		topBarFormat = "🟡 ADK HUB   FPS %d   PING %dms   TIME %02d:%02d",
+		on = "مفعل",
+		off = "معطل",
+	},
+	ru = {
+		catMain = "ГЛАВНОЕ",
+		catSystem = "СИСТЕМА",
+		tabHome = "Главная",
+		tabSettings = "Настройки",
+		searchPlaceholder = "👻 Поиск...",
+		statusTitle = "❓ Статус",
+		statusIdle = "Статус: Активен (ADK HUB + TTJY Без ключа)",
+		statusCash = "Анти-АФК: %s | Без 3D: %s | Автосохр.: ВКЛ",
+		statusEggs = "GameId: %d | PlaceId: %d",
+		kaitunTitle = "⭐ Загрузчик TTJY: %s",
+		runLoaderBtn = "▶ Запустить TTJY",
+		loaderRunning = "⏳ Загрузка TTJY (%d%%)...",
+		loaderReady = "✅ TTJY загружен",
+		creditsTitle = "© Права ADK HUB и Discord",
+		creditsOwner = "Все права защищены © ADK HUB",
+		discordLabel = "Discord: discord.gg/783xPRJWuE",
+		copyBtn = "📋 Копировать",
+		copiedBtn = "✅ Скопировано!",
+		settingsTitle = "⚙️ Настройки языка",
+		languageDesc = "Выберите язык интерфейса:",
+		topBarFormat = "🟡 ADK HUB   FPS %d   PING %dms   TIME %02d:%02d",
+		on = "ВКЛ",
+		off = "ВЫКЛ",
+	},
+	vi = {
+		catMain = "CHÍNH",
+		catSystem = "HỆ THỐNG",
+		tabHome = "Trang chủ",
+		tabSettings = "Cài đặt",
+		searchPlaceholder = "👻 Tìm kiếm...",
+		statusTitle = "❓ Trạng thái",
+		statusIdle = "Trạng thái: Đang chạy (ADK HUB + TTJY Không key)",
+		statusCash = "Chống AFK: %s | Tắt 3D: %s | Tự lưu: BẬT",
+		statusEggs = "GameId: %d | PlaceId: %d",
+		kaitunTitle = "⭐ Trình tải TTJY: %s",
+		runLoaderBtn = "▶ Chạy TTJY Loader",
+		loaderRunning = "⏳ Đang tải TTJY (%d%%)...",
+		loaderReady = "✅ Đã tải TTJY",
+		creditsTitle = "© Bản quyền ADK HUB & Discord",
+		creditsOwner = "Bản quyền thuộc về © ADK HUB",
+		discordLabel = "Discord: discord.gg/783xPRJWuE",
+		copyBtn = "📋 Sao chép",
+		copiedBtn = "✅ Đã sao chép!",
+		settingsTitle = "⚙️ Cài đặt ngôn ngữ",
+		languageDesc = "Chọn ngôn ngữ giao diện:",
+		topBarFormat = "🟡 ADK HUB   FPS %d   PING %dms   TIME %02d:%02d",
+		on = "BẬT",
+		off = "TẮT",
+	},
+}
+
+local CurrentLang = "en"
+local ActiveTabKey = "Home"
+local LoaderStateText = "Ready"
+local LoaderProgressValue = 0
+
+local ScreenGui = inst("ScreenGui", {
+	Name = "ADKHubGUI",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	DisplayOrder = 100,
+}, HUI)
+pcall(function()
+	ScreenGui.ScreenInsets = Enum.ScreenInsets.None
+end)
+H.insts[#H.insts + 1] = ScreenGui
+
+local TargetSize = UDim2.new(0, 640, 0, 350)
+local MinimizedSize = UDim2.new(0, 640, 0, 45)
+local CenterPosition = UDim2.new(0.5, 0, 0.5, 0)
+local TopMinimizedPosition = UDim2.new(0.5, 0, 0.14, 0)
+
+local MainFrame = inst("Frame", {
+	Name = "MainFrame",
+	Size = UDim2.new(0, 0, 0, 0),
+	Position = CenterPosition,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	BackgroundColor3 = Color3.fromRGB(152, 180, 212),
+	BorderSizePixel = 0,
+	Active = false,
+	Draggable = false,
+	ClipsDescendants = true,
+}, ScreenGui)
+
+local UIScale = inst("UIScale", {}, MainFrame)
+local function UpdateScale()
+	local cam = workspace.CurrentCamera
+	local viewport = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	if viewport.X <= 0 or viewport.Y <= 0 then
+		viewport = Vector2.new(1280, 720)
+	end
+	local scaleX = (viewport.X * 0.86) / 640
+	local scaleY = (viewport.Y * 0.66) / 350
+	UIScale.Scale = math.clamp(math.min(scaleX, scaleY), 0.52, 1.1)
+end
+UpdateScale()
+if workspace.CurrentCamera then
+	conn(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), UpdateScale)
+end
+
+inst("UICorner", { CornerRadius = UDim.new(0, 12) }, MainFrame)
+inst("UIStroke", { Thickness = 2.5, Color = Color3.fromRGB(45, 55, 75) }, MainFrame)
+
+TS:Create(MainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+	Size = TargetSize,
+	Position = CenterPosition,
+}):Play()
+
+local TopPill = inst("Frame", {
+	Size = UDim2.new(0, 270, 0, 24),
+	Position = UDim2.new(0.5, -135, 0, 8),
+	BackgroundColor3 = Color3.fromRGB(60, 70, 90),
+	BackgroundTransparency = 0.2,
+}, MainFrame)
+inst("UICorner", { CornerRadius = UDim.new(1, 0) }, TopPill)
+
+local PillText = inst("TextLabel", {
+	Size = UDim2.new(1, 0, 1, 0),
+	BackgroundTransparency = 1,
+	TextColor3 = Color3.fromRGB(255, 255, 255),
+	TextSize = 11,
+	Font = Enum.Font.FredokaOne,
+	Text = "🟡 ADK HUB   FPS 60   PING 40ms   TIME 00:00",
+}, TopPill)
+
+local TopHeader = inst("Frame", {
+	Size = UDim2.new(1, 0, 0, 45),
+	BackgroundTransparency = 1,
+}, MainFrame)
+
+inst("TextLabel", {
+	Position = UDim2.new(0, 15, 0, 8),
+	Size = UDim2.new(0, 120, 0, 30),
+	BackgroundTransparency = 1,
+	Text = "ADK HUB",
+	TextColor3 = Color3.fromRGB(255, 130, 30),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Font = Enum.Font.FredokaOne,
+	TextSize = 22,
+}, TopHeader)
+
+local CloseBtn = inst("TextButton", {
+	Position = UDim2.new(1, -38, 0, 8),
+	Size = UDim2.new(0, 28, 0, 28),
+	BackgroundColor3 = Color3.fromRGB(220, 70, 60),
+	Text = "X",
+	TextColor3 = Color3.fromRGB(255, 255, 255),
+	Font = Enum.Font.FredokaOne,
+	TextSize = 16,
+}, TopHeader)
+inst("UICorner", { CornerRadius = UDim.new(0, 8) }, CloseBtn)
+
+local MinBtn = inst("TextButton", {
+	Position = UDim2.new(1, -72, 0, 8),
+	Size = UDim2.new(0, 28, 0, 28),
+	BackgroundColor3 = Color3.fromRGB(240, 180, 50),
+	Text = "—",
+	TextColor3 = Color3.fromRGB(50, 50, 50),
+	Font = Enum.Font.FredokaOne,
+	TextSize = 16,
+}, TopHeader)
+inst("UICorner", { CornerRadius = UDim.new(0, 8) }, MinBtn)
+
+local BodyFrame = inst("Frame", {
+	Position = UDim2.new(0, 8, 0, 45),
+	Size = UDim2.new(1, -16, 1, -53),
+	BackgroundTransparency = 1,
+}, MainFrame)
+
+local Sidebar = inst("ScrollingFrame", {
+	Size = UDim2.new(0, 155, 1, 0),
+	BackgroundColor3 = Color3.fromRGB(180, 95, 75),
+	BorderSizePixel = 0,
+	ScrollBarThickness = 3,
+	CanvasSize = UDim2.new(0, 0, 0, 160),
+}, BodyFrame)
+inst("UICorner", { CornerRadius = UDim.new(0, 10) }, Sidebar)
+inst("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }, Sidebar)
+inst("UIPadding", {
+	PaddingTop = UDim.new(0, 10),
+	PaddingLeft = UDim.new(0, 8),
+	PaddingRight = UDim.new(0, 8),
+	PaddingBottom = UDim.new(0, 8),
+}, Sidebar)
+
+local function AddCategoryHeader(text, order)
+	return inst("TextLabel", {
+		Size = UDim2.new(1, 0, 0, 18),
+		BackgroundTransparency = 1,
+		Text = text,
+		TextColor3 = Color3.fromRGB(240, 220, 200),
+		Font = Enum.Font.SourceSansBold,
+		TextSize = 11,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		LayoutOrder = order,
+	}, Sidebar)
+end
+
+local TabButtons = {}
+local function AddTabButton(tabKey, iconText, order)
+	local isActive = (tabKey == ActiveTabKey)
+	local btn = inst("TextButton", {
+		Size = UDim2.new(1, 0, 0, 32),
+		BackgroundColor3 = isActive and Color3.fromRGB(255, 250, 240) or Color3.fromRGB(195, 105, 85),
+		Text = "  " .. iconText .. "  " .. tabKey,
+		TextColor3 = isActive and Color3.fromRGB(180, 50, 30) or Color3.fromRGB(255, 255, 255),
+		Font = Enum.Font.FredokaOne,
+		TextSize = 13,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		LayoutOrder = order,
+	}, Sidebar)
+	inst("UICorner", { CornerRadius = UDim.new(0, 8) }, btn)
+
+	btn.MouseEnter:Connect(function()
+		if ActiveTabKey ~= tabKey then
+			TS:Create(btn, TweenInfo.new(0.2), { BackgroundColor3 = Color3.fromRGB(215, 125, 105) }):Play()
+		end
+	end)
+	btn.MouseLeave:Connect(function()
+		if ActiveTabKey ~= tabKey then
+			TS:Create(btn, TweenInfo.new(0.2), { BackgroundColor3 = Color3.fromRGB(195, 105, 85) }):Play()
+		end
+	end)
+
+	TabButtons[tabKey] = { Button = btn, Icon = iconText }
+	return btn
+end
+
+local CatMain = AddCategoryHeader("MAIN", 1)
+local HomeBtn = AddTabButton("Home", "🍄", 2)
+local CatSystem = AddCategoryHeader("SYSTEM", 3)
+local SettingsBtn = AddTabButton("Settings", "⚙️", 4)
+
+local ContentPanel = inst("Frame", {
+	Position = UDim2.new(0, 163, 0, 0),
+	Size = UDim2.new(1, -163, 1, 0),
+	BackgroundColor3 = Color3.fromRGB(232, 240, 248),
+}, BodyFrame)
+inst("UICorner", { CornerRadius = UDim.new(0, 10) }, ContentPanel)
+
+local ContentTitle = inst("TextLabel", {
+	Position = UDim2.new(0, 15, 0, 10),
+	Size = UDim2.new(0, 210, 0, 30),
+	BackgroundTransparency = 1,
+	Text = "Home",
+	TextColor3 = Color3.fromRGB(40, 45, 55),
+	Font = Enum.Font.FredokaOne,
+	TextSize = 24,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, ContentPanel)
+
+local SearchBox = inst("TextBox", {
+	Position = UDim2.new(1, -155, 0, 10),
+	Size = UDim2.new(0, 140, 0, 28),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	PlaceholderText = "👻 Search...",
+	Text = "",
+	TextColor3 = Color3.fromRGB(50, 50, 50),
+	Font = Enum.Font.FredokaOne,
+	TextSize = 12,
+}, ContentPanel)
+inst("UICorner", { CornerRadius = UDim.new(0, 14) }, SearchBox)
+
+local HomePage = inst("Frame", {
+	Name = "HomePage",
+	Position = UDim2.new(0, 12, 0, 46),
+	Size = UDim2.new(1, -24, 1, -54),
+	BackgroundTransparency = 1,
+}, ContentPanel)
+
+local StatusCard = inst("Frame", {
+	Position = UDim2.new(0, 0, 0, 0),
+	Size = UDim2.new(1, 0, 0, 104),
+	BackgroundColor3 = Color3.fromRGB(255, 252, 245),
+}, HomePage)
+inst("UICorner", { CornerRadius = UDim.new(0, 8) }, StatusCard)
+inst("UIStroke", { Thickness = 1.5, Color = Color3.fromRGB(180, 170, 160) }, StatusCard)
+
+local CardTitle = inst("TextLabel", {
+	Position = UDim2.new(0, 12, 0, 4),
+	Size = UDim2.new(1, -24, 0, 20),
+	BackgroundTransparency = 1,
+	Text = "❓ Status",
+	TextColor3 = Color3.fromRGB(50, 40, 30),
+	Font = Enum.Font.FredokaOne,
+	TextSize = 14,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, StatusCard)
+
+inst("Frame", {
+	Position = UDim2.new(0, 0, 0, 26),
+	Size = UDim2.new(1, 0, 0, 1),
+	BackgroundColor3 = Color3.fromRGB(210, 200, 190),
+	BorderSizePixel = 0,
+}, StatusCard)
+
+local StatusText1 = inst("TextLabel", {
+	Position = UDim2.new(0, 12, 0, 30),
+	Size = UDim2.new(1, -24, 0, 20),
+	BackgroundTransparency = 1,
+	Text = "Status: Idle",
+	TextColor3 = Color3.fromRGB(90, 80, 70),
+	Font = Enum.Font.SourceSansBold,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, StatusCard)
+
+local StatusText2 = inst("TextLabel", {
+	Position = UDim2.new(0, 12, 0, 52),
+	Size = UDim2.new(1, -24, 0, 20),
+	BackgroundTransparency = 1,
+	Text = "",
+	TextColor3 = Color3.fromRGB(90, 80, 70),
+	Font = Enum.Font.SourceSansBold,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, StatusCard)
+
+local StatusText3 = inst("TextLabel", {
+	Position = UDim2.new(0, 12, 0, 74),
+	Size = UDim2.new(1, -24, 0, 20),
+	BackgroundTransparency = 1,
+	Text = "",
+	TextColor3 = Color3.fromRGB(90, 80, 70),
+	Font = Enum.Font.SourceSansBold,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, StatusCard)
+
+local KaitunCard = inst("Frame", {
+	Position = UDim2.new(0, 0, 0, 110),
+	Size = UDim2.new(1, 0, 0, 34),
+	BackgroundColor3 = Color3.fromRGB(255, 252, 245),
+}, HomePage)
+inst("UICorner", { CornerRadius = UDim.new(0, 8) }, KaitunCard)
+inst("UIStroke", { Thickness = 1.5, Color = Color3.fromRGB(180, 170, 160) }, KaitunCard)
+
+local KaitunTitle = inst("TextLabel", {
+	Position = UDim2.new(0, 12, 0, 0),
+	Size = UDim2.new(1, -150, 1, 0),
+	BackgroundTransparency = 1,
+	Text = "⭐ TTJY Loader",
+	TextColor3 = Color3.fromRGB(50, 40, 30),
+	Font = Enum.Font.FredokaOne,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, KaitunCard)
+
+local RunLoaderBtn = inst("TextButton", {
+	Position = UDim2.new(1, -132, 0, 5),
+	Size = UDim2.new(0, 120, 0, 24),
+	BackgroundColor3 = Color3.fromRGB(255, 130, 30),
+	Text = "▶ Run TTJY Loader",
+	TextColor3 = Color3.fromRGB(255, 255, 255),
+	Font = Enum.Font.FredokaOne,
+	TextSize = 11,
+}, KaitunCard)
+inst("UICorner", { CornerRadius = UDim.new(0, 6) }, RunLoaderBtn)
+
+local CreditsCard = inst("Frame", {
+	Position = UDim2.new(0, 0, 0, 150),
+	Size = UDim2.new(1, 0, 0, 74),
+	BackgroundColor3 = Color3.fromRGB(255, 252, 245),
+}, HomePage)
+inst("UICorner", { CornerRadius = UDim.new(0, 8) }, CreditsCard)
+inst("UIStroke", { Thickness = 1.5, Color = Color3.fromRGB(180, 170, 160) }, CreditsCard)
+
+local CreditsTitle = inst("TextLabel", {
+	Position = UDim2.new(0, 12, 0, 6),
+	Size = UDim2.new(1, -24, 0, 20),
+	BackgroundTransparency = 1,
+	Text = "© ADK HUB Credits & Discord",
+	TextColor3 = Color3.fromRGB(50, 40, 30),
+	Font = Enum.Font.FredokaOne,
+	TextSize = 14,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, CreditsCard)
+
+local CreditsOwner = inst("TextLabel", {
+	Position = UDim2.new(0, 12, 0, 26),
+	Size = UDim2.new(1, -24, 0, 18),
+	BackgroundTransparency = 1,
+	Text = "All rights reserved © ADK HUB",
+	TextColor3 = Color3.fromRGB(90, 80, 70),
+	Font = Enum.Font.SourceSansBold,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, CreditsCard)
+
+local DiscordLabel = inst("TextLabel", {
+	Position = UDim2.new(0, 12, 0, 46),
+	Size = UDim2.new(1, -135, 0, 20),
+	BackgroundTransparency = 1,
+	Text = "Discord: discord.gg/783xPRJWuE",
+	TextColor3 = Color3.fromRGB(88, 101, 242),
+	Font = Enum.Font.SourceSansBold,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, CreditsCard)
+
+local CopyDiscordBtn = inst("TextButton", {
+	Position = UDim2.new(1, -116, 0, 42),
+	Size = UDim2.new(0, 104, 0, 24),
+	BackgroundColor3 = Color3.fromRGB(88, 101, 242),
+	Text = "📋 Copy Link",
+	TextColor3 = Color3.fromRGB(255, 255, 255),
+	Font = Enum.Font.FredokaOne,
+	TextSize = 12,
+}, CreditsCard)
+inst("UICorner", { CornerRadius = UDim.new(0, 6) }, CopyDiscordBtn)
+
+local isCopiedState = false
+CopyDiscordBtn.MouseButton1Click:Connect(function()
+	if typeof(setclipboard) == "function" then
+		pcall(setclipboard, DISCORD_INVITE)
+	elseif typeof(toclipboard) == "function" then
+		pcall(toclipboard, DISCORD_INVITE)
+	end
+	isCopiedState = true
+	CopyDiscordBtn.Text = Translations[CurrentLang].copiedBtn
+	CopyDiscordBtn.BackgroundColor3 = Color3.fromRGB(60, 175, 110)
+	task.delay(2, function()
+		isCopiedState = false
+		if CopyDiscordBtn and CopyDiscordBtn.Parent then
+			CopyDiscordBtn.Text = Translations[CurrentLang].copyBtn
+			CopyDiscordBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+		end
+	end)
+end)
+
+local SettingsPage = inst("Frame", {
+	Name = "SettingsPage",
+	Position = UDim2.new(0, 12, 0, 46),
+	Size = UDim2.new(1, -24, 1, -54),
+	BackgroundTransparency = 1,
+	Visible = false,
+}, ContentPanel)
+
+local LangCard = inst("Frame", {
+	Position = UDim2.new(0, 0, 0, 0),
+	Size = UDim2.new(1, 0, 0, 165),
+	BackgroundColor3 = Color3.fromRGB(255, 252, 245),
+}, SettingsPage)
+inst("UICorner", { CornerRadius = UDim.new(0, 8) }, LangCard)
+inst("UIStroke", { Thickness = 1.5, Color = Color3.fromRGB(180, 170, 160) }, LangCard)
+
+local LangCardTitle = inst("TextLabel", {
+	Position = UDim2.new(0, 12, 0, 6),
+	Size = UDim2.new(1, -24, 0, 22),
+	BackgroundTransparency = 1,
+	Text = "⚙️ Language Settings",
+	TextColor3 = Color3.fromRGB(50, 40, 30),
+	Font = Enum.Font.FredokaOne,
+	TextSize = 14,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, LangCard)
+
+local LangDescLabel = inst("TextLabel", {
+	Position = UDim2.new(0, 12, 0, 32),
+	Size = UDim2.new(1, -24, 0, 20),
+	BackgroundTransparency = 1,
+	Text = "Choose Hub Language:",
+	TextColor3 = Color3.fromRGB(90, 80, 70),
+	Font = Enum.Font.SourceSansBold,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, LangCard)
+
+local LangButtonsContainer = inst("Frame", {
+	Position = UDim2.new(0, 12, 0, 58),
+	Size = UDim2.new(1, -24, 0, 92),
+	BackgroundTransparency = 1,
+}, LangCard)
+
+inst("UIGridLayout", {
+	CellSize = UDim2.new(0.48, 0, 0, 38),
+	CellPadding = UDim2.new(0.04, 0, 0, 10),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, LangButtonsContainer)
+
+local LanguageOptions = {
+	{ code = "en", label = "🇬🇧 English", order = 1 },
+	{ code = "ar", label = "🇸🇦 العربية", order = 2 },
+	{ code = "ru", label = "🇷🇺 Русский", order = 3 },
+	{ code = "vi", label = "🇻🇳 Tiếng Việt", order = 4 },
+}
+
+local LangChoiceButtons = {}
+local ApplyLanguage
+
+for _, opt in ipairs(LanguageOptions) do
+	local lBtn = inst("TextButton", {
+		Text = opt.label,
+		Font = Enum.Font.FredokaOne,
+		TextSize = 13,
+		LayoutOrder = opt.order,
+	}, LangButtonsContainer)
+	inst("UICorner", { CornerRadius = UDim.new(0, 8) }, lBtn)
+	local lStroke = inst("UIStroke", { Thickness = 1.5 }, lBtn)
+
+	lBtn.MouseButton1Click:Connect(function()
+		CurrentLang = opt.code
+		ApplyLanguage()
+	end)
+
+	LangChoiceButtons[opt.code] = { Button = lBtn, Stroke = lStroke }
+end
+
+local function GetLocalizedTabName(tabKey)
+	local t = Translations[CurrentLang]
+	if tabKey == "Home" then
+		return t.tabHome
+	end
+	if tabKey == "Settings" then
+		return t.tabSettings
+	end
+	return tabKey
+end
+
+local function RefreshTabVisuals()
+	for tabKey, info in pairs(TabButtons) do
+		local isActive = (tabKey == ActiveTabKey)
+		info.Button.Text = "  " .. info.Icon .. "  " .. GetLocalizedTabName(tabKey)
+		info.Button.BackgroundColor3 = isActive and Color3.fromRGB(255, 250, 240) or Color3.fromRGB(195, 105, 85)
+		info.Button.TextColor3 = isActive and Color3.fromRGB(180, 50, 30) or Color3.fromRGB(255, 255, 255)
+	end
+	ContentTitle.Text = GetLocalizedTabName(ActiveTabKey)
+end
+
+local function RefreshLoaderUI()
+	local t = Translations[CurrentLang]
+	if H.loaderStarted and LoaderProgressValue < 100 then
+		KaitunTitle.Text = string.format(t.loaderRunning, LoaderProgressValue)
+		RunLoaderBtn.Text = LoaderProgressValue .. "%"
+	elseif H.loaderStarted then
+		KaitunTitle.Text = string.format(t.kaitunTitle, t.loaderReady)
+		RunLoaderBtn.Text = "✔ Done"
+	else
+		KaitunTitle.Text = string.format(t.kaitunTitle, LoaderStateText)
+		RunLoaderBtn.Text = t.runLoaderBtn
+	end
+end
+
+ApplyLanguage = function()
+	local t = Translations[CurrentLang]
+	CatMain.Text = t.catMain
+	CatSystem.Text = t.catSystem
+	SearchBox.PlaceholderText = t.searchPlaceholder
+	CardTitle.Text = t.statusTitle
+	StatusText1.Text = H.paused and "Status: Paused (F6)" or t.statusIdle
+	StatusText2.Text = string.format(t.statusCash, S.AntiAFK and t.on or t.off, S.No3D and t.on or t.off)
+	StatusText3.Text = string.format(t.statusEggs, game.GameId, game.PlaceId)
+	CreditsTitle.Text = t.creditsTitle
+	CreditsOwner.Text = t.creditsOwner
+	DiscordLabel.Text = t.discordLabel
+	if not isCopiedState then
+		CopyDiscordBtn.Text = t.copyBtn
+	end
+	LangCardTitle.Text = t.settingsTitle
+	LangDescLabel.Text = t.languageDesc
+	RefreshLoaderUI()
+
+	for code, ui in pairs(LangChoiceButtons) do
+		local selected = (code == CurrentLang)
+		ui.Button.BackgroundColor3 = selected and Color3.fromRGB(180, 95, 75) or Color3.fromRGB(242, 236, 226)
+		ui.Button.TextColor3 = selected and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(50, 40, 30)
+		ui.Stroke.Color = selected and Color3.fromRGB(120, 55, 40) or Color3.fromRGB(185, 175, 165)
+	end
+	RefreshTabVisuals()
+end
+
+local function SwitchTab(tabKey)
+	ActiveTabKey = tabKey
+	HomePage.Visible = (tabKey == "Home")
+	SettingsPage.Visible = (tabKey == "Settings")
+	RefreshTabVisuals()
+end
+
+conn(HomeBtn.MouseButton1Click, function()
+	SwitchTab("Home")
+end)
+conn(SettingsBtn.MouseButton1Click, function()
+	SwitchTab("Settings")
+end)
+
+ApplyLanguage()
+save()
+
+----------------------------------------------------------------- features & theme engine
+local function set3d(on)
+	pcall(RunS.Set3dRenderingEnabled, RunS, on)
+	local black = HUI:FindFirstChild("StizzyyyBlack")
+	if on then
+		if black then
+			pcall(black.Destroy, black)
+		end
+		return
+	end
+	if black then
+		return
+	end
+	pcall(function()
+		local sg = inst("ScreenGui", {
+			Name = "StizzyyyBlack",
+			IgnoreGuiInset = true,
+			ResetOnSpawn = false,
+			DisplayOrder = -1,
+		}, HUI)
+		inst("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(0, 0, 0),
+			BorderSizePixel = 0,
+		}, sg)
+		H.insts[#H.insts + 1] = sg
+	end)
+end
+
+conn(LP.Idled, function()
+	if S.AntiAFK and H.alive and not H.paused then
+		pcall(function()
+			local vu = game:GetService("VirtualUser")
+			vu:CaptureController()
+			vu:ClickButton2(Vector2.new())
+		end)
+	end
+end)
+
+conn(UIS.InputBegan, function(input, gpe)
+	if gpe then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.RightShift then
+		MainFrame.Visible = not MainFrame.Visible
+	elseif input.KeyCode == Enum.KeyCode.F6 then
+		H.paused = not H.paused
+		ApplyLanguage()
+	end
+end)
+
+local THEME_FILE = "StizzyyyUI.json"
+local TH = { preset = "Claude Glass", glass = 20, primary = nil, secondary = nil }
+pcall(function()
+	if isfile and readfile and isfile(THEME_FILE) then
+		local t = Http:JSONDecode(readfile(THEME_FILE))
+		for k, v in pairs(t) do
+			TH[k] = v
+		end
+	end
+end)
+
+local function saveTheme()
+	pcall(function()
+		if writefile then
+			writefile(THEME_FILE, Http:JSONEncode(TH))
+		end
+	end)
+end
+
+local function createColorPickerHelper(key, defaultHex)
+	local state = { hex = TH[key] or defaultHex or "#D97757" }
+	local function setHex(newHex)
+		local cleaned = tostring(newHex or ""):gsub("^#", "")
+		if #cleaned == 6 and cleaned:match("^%x+$") then
+			state.hex = "#" .. string.upper(cleaned)
+			TH[key] = state.hex
+			saveTheme()
+		end
+	end
+	return state, setHex
+end
+H.createColorPickerHelper = createColorPickerHelper
+
+conn(CloseBtn.MouseButton1Click, function()
+	H.alive = false
+	local closeTween = TS:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+		Size = UDim2.new(0, 0, 0, 0),
+	})
+	closeTween:Play()
+	closeTween.Completed:Connect(function()
+		H.Unload()
+	end)
+end)
+
+local isMinimized = false
+conn(MinBtn.MouseButton1Click, function()
+	isMinimized = not isMinimized
+	local minTweenInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+
+	if isMinimized then
+		BodyFrame.Visible = false
+		MinBtn.Text = "+"
+		TS:Create(MainFrame, minTweenInfo, {
+			Size = MinimizedSize,
+			Position = TopMinimizedPosition,
+		}):Play()
+	else
+		MinBtn.Text = "—"
+		local tween = TS:Create(MainFrame, minTweenInfo, {
+			Size = TargetSize,
+			Position = CenterPosition,
+		})
+		tween:Play()
+		tween.Completed:Connect(function()
+			if not isMinimized then
+				BodyFrame.Visible = true
+			end
+		end)
+	end
+end)
+
+local frameCount = 0
+local lastCheck = os.clock()
+local startTime = os.time()
+
+conn(RunS.RenderStepped, function()
+	if not H.alive or not ScreenGui or not ScreenGui.Parent then
+		return
+	end
+	frameCount += 1
+	local now = os.clock()
+	if now - lastCheck >= 1 then
+		local fps = math.floor(frameCount / (now - lastCheck))
+		local ping = 0
+		pcall(function()
+			ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue())
+		end)
+		local elapsed = os.time() - startTime
+		local mins = math.floor(elapsed / 60)
+		local secs = elapsed % 60
+		PillText.Text = string.format(Translations[CurrentLang].topBarFormat, fps, ping, mins, secs)
+		frameCount = 0
+		lastCheck = now
+	end
+end)
+
+----------------------------------------------------------------- TTJY Studio Loader (Keyless)
+local function StartTTJYLoader()
+	if H.loaderStarted then
+		return
+	end
+	H.loaderStarted = true
+	LoaderProgressValue = 5
+	RefreshLoaderUI()
+
+	local GG = G
+	local Request = http_request or request or (syn and syn.request) or (http and http.request)
+	local SetClip = setclipboard or toclipboard or (syn and syn.write_clipboard)
+	local GetHui = gethui or function()
+		return CoreGui
+	end
+	local GetInfo = getinfo or (debug and debug.getinfo)
+	local ExecName = getexecutorname and getexecutorname() or "Unknown"
+	local HasFS = isfile and makefolder and readfile and writefile and isfolder and delfile
+
+	local Kicks = {
+		{ Code = "TTJY_IDGG", Msg = "[TJYS]: Global variable not found.\n\n<font size=\"14\">Please report this to the executor official support form or change the executor.</font><font size=\"12\"> ( Missing: getgenv or _G)</font>" },
+		{ Code = "TTJY_IDFL", Msg = "[TJYS]: Missing required filesystem APIs (isfile/makefolder/readfile/writefile)." },
+		{ Code = "TTJY_SolD", Msg = "[TJYS]: Solara is currently unsupported." },
+		{ Code = "TTJY_INFO", Msg = "[TJYS]: Missing debug.getinfo / getinfo support." },
+		{ Code = "TTJY_REQ", Msg = "[TJYS]: Missing HTTP request support." },
+		{ Code = "TTJY_VCache1", Msg = "[TJYS]: Version mismatch while loading module." },
+		{ Code = "TTJY_VCache2", Msg = "[TJYS]: Failed to compile remote module." },
+		{ Code = "TTJY_VCache3", Msg = "[TJYS]: Failed to execute remote module." },
+		{ Code = "TTJYD_AC", Msg = "[TJYS]: Anti-Cheat bypass failed to initialize." },
+	}
+
+	local function findKickMessage(text)
+		for i = 1, #Kicks do
+			local entry = Kicks[i]
+			if string.find(text, entry.Code, 1, true) then
+				return entry.Msg
+			end
+		end
+		return nil
+	end
+
+	local HTTPSBASE = "https://"
+	local promptGui = CoreGui:FindFirstChild("RobloxPromptGui")
+	local promptOverlay = promptGui and promptGui:FindFirstChild("promptOverlay")
+	if promptOverlay then
+		conn(promptOverlay.ChildAdded, function(v)
+			if v.Name ~= "ErrorPrompt" then
+				return
+			end
+			Instance.new("UICorner", v)
+			local MessageArea = v:WaitForChild("MessageArea")
+			local ErrorFrame = MessageArea:WaitForChild("ErrorFrame")
+			local ButtonArea = ErrorFrame:WaitForChild("ButtonArea")
+			local LeaveButton = ButtonArea:FindFirstChildWhichIsA("ImageButton")
+			while not LeaveButton and H.alive do
+				task.wait(0.1)
+				LeaveButton = ButtonArea:FindFirstChildWhichIsA("ImageButton")
+			end
+			if not LeaveButton then
+				return
+			end
+			local ButtonLayout = ButtonArea:WaitForChild("ButtonLayout")
+			local ErrorMessage = ErrorFrame:WaitForChild("ErrorMessage")
+			local Cloned = LeaveButton:Clone()
+			v.BackgroundTransparency = 0.2
+			v.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+			Cloned.Name = "DiscordInvite"
+			Cloned.ButtonText.Text = "Discord Invite"
+			ButtonLayout.CellSize = UDim2.new(0, 150, 0, 36)
+			Cloned.Parent = ButtonArea
+			Cloned.MouseButton1Click:Connect(function()
+				if SetClip then
+					return SetClip(HTTPSBASE .. "discord.gg/G7CX2rD9p2")
+				end
+			end)
+			local function patchErrorText()
+				local mapped = findKickMessage(ErrorMessage.Text)
+				if mapped then
+					ErrorMessage.RichText = true
+					ErrorMessage.Text = mapped
+				end
+			end
+			task.delay(0.2, patchErrorText)
+			ErrorMessage:GetPropertyChangedSignal("Text"):Connect(patchErrorText)
+		end)
+	end
+
+	local KickReason = nil
+	if not GG then
+		KickReason = "TTJY_IDGG"
+	elseif not HasFS then
+		KickReason = "TTJY_IDFL"
+	elseif ExecName == "Solara" then
+		KickReason = "TTJY_SolD"
+	elseif not GetInfo then
+		KickReason = "TTJY_INFO"
+	end
+	if KickReason then
+		if LP then
+			LP:Kick(KickReason)
+		end
+		return
+	end
+
+	local GameId, PlaceId = game.GameId, game.PlaceId
+	local DINVITE = "qeDJUKBX4K"
+	local FOLBASE = "TTJYStudio/"
+	local GITBASE2 = "raw.githubusercontent.com/RealTTJY/TTJYHub/refs/heads/main/"
+	local ASSETBASE = GITBASE2 .. "Assets/"
+
+	local preLoader = (type(GG.LoaderSettings) == "table" and GG.LoaderSettings ~= GG.Configs) and GG.LoaderSettings or nil
+	local Config = GG.Configs or GG.Config or {}
+	Config.Core = Config.Core or {}
+	Config.Loader = Config.Loader or {}
+
+	if preLoader then
+		for k, v in next, preLoader do
+			if Config.Loader[k] == nil then
+				Config.Loader[k] = v
+			end
+		end
+	end
+
+	local LoaderDefaults = {
+		{ "UIKeybind", "RightControl" },
+		{ "ESPMode", "Box" },
+		{ "FPSCap", 60 },
+		{ "BadNetwork", false },
+		{ "AllowCache", true },
+		{ "ScaryAC", false },
+		{ "SkipBypass", false },
+		{ "StreamerMode", false },
+		{ "LogErrors", true },
+		{ "KickOnError", true },
+		{ "AllowClientTab", true },
+		{ "AllowAddOn", false },
+		{ "AllowThemesTab", false },
+		{ "AllowESPCustomization", true },
+		{ "GAME_DEBUG_POSITION", "BottomLeft" },
+	}
+	for i = 1, #LoaderDefaults do
+		local key, defVal = LoaderDefaults[i][1], LoaderDefaults[i][2]
+		if Config.Loader[key] == nil then
+			if Config[key] ~= nil then
+				Config.Loader[key] = Config[key]
+			elseif Config.Core[key] ~= nil then
+				Config.Loader[key] = Config.Core[key]
+			else
+				Config.Loader[key] = defVal
+			end
+		end
+		if Config[key] ~= nil then
+			Config[key] = nil
+		end
+	end
+
+	Config.Loader.SensitivePackage = Config.Loader.SensitivePackage or Config.SensitivePackage or {
+		AllowQueue = true,
+		AllowEConsole = false,
+		AllowHighlightESP = false,
+	}
+	Config.SensitivePackage = nil
+
+	if GameId == 2294168059 then
+		Config.Loader.TheMimicLoader = Config.Loader.TheMimicLoader or Config.TheMimicLoader or {
+			Load_Sections = true,
+			Load_WithPlaceID_Check = false,
+		}
+		Config.TheMimicLoader = nil
+	elseif GameId == 1235188606 then
+		Config.Loader.DragonAdventure = Config.Loader.DragonAdventure or Config.DragonAdventure or {
+			RoamInitOnStartUp = false,
+		}
+		Config.DragonAdventure = nil
+	elseif GameId == 10200395747 then
+		Config.Loader.GAG2Loader = Config.Loader.GAG2Loader or Config.GAG2Loader or {
+			Allow_TPBypass = true,
+		}
+		Config.GAG2Loader = nil
+	elseif GameId == 1701518532 then
+		Config.Loader.BadNetwork = true
+		Config.Loader.ScaryAC = true
+		Config.Loader.SkipBypass = false
+		Config.Core.BadNetwork = true
+		Config.Core.ScaryAC = true
+		Config.Core.SkipBypass = false
+	elseif GameId == 5995470825 then
+		Config.Loader.BadNetwork = true
+		Config.Loader.ScaryAC = true
+		Config.Loader.ScaryAC2 = false
+		Config.Core.BadNetwork = true
+		Config.Core.ScaryAC = true
+	elseif GameId == 1831550657 then
+		Config.Loader.CreatureOfSonaria = Config.Loader.CreatureOfSonaria or Config.CreatureOfSonaria or {
+			PlayersPersistent = false,
+			FoodsPersistent = false,
+			NPCsPersistent = false,
+		}
+		Config.CreatureOfSonaria = nil
+	end
+
+	local function logError(code, detail)
+		local msg = "[TJYS] " .. tostring(code) .. (detail and (": " .. tostring(detail)) or "")
+		warn(msg)
+		if Config.Core.LogErrors ~= false and HasFS then
+			pcall(function()
+				if not isfolder(FOLBASE) then
+					makefolder(FOLBASE)
+				end
+				local logPath = FOLBASE .. "error.log"
+				local line = string.format("[%s] %s\n", os.date("%Y-%m-%d %H:%M:%S"), msg)
+				if appendfile then
+					appendfile(logPath, line)
+				else
+					local prev = isfile(logPath) and readfile(logPath) or ""
+					writefile(logPath, prev .. line)
+				end
+			end)
+		end
+		return msg
+	end
+
+	local function ErrorKick(code, detail, fatal)
+		local msg = logError(code, detail)
+		StatusText1.Text = msg
+		if fatal == false or Config.Core.KickOnError == false then
+			return false
+		end
+		if LP then
+			LP:Kick(tostring(code or "TTJY_ERR"))
+		end
+		return true
+	end
+
+	local function Kick(code, detail)
+		return ErrorKick(code, detail, true)
+	end
+
+	-- المفتاح ملغي عمداً (بدون GG.InKey أو GG.LSecureLoad)
+	local Signal = GG.Signal
+	if not Signal then
+		Signal = {}
+		Signal.__index = Signal
+
+		function Signal.new()
+			return setmetatable({ listeners = {} }, Signal)
+		end
+		function Signal:Connect(callback)
+			local connection = {
+				callback = callback,
+				signal = self,
+				connected = true,
+			}
+			function connection:Disconnect()
+				if not self.connected then
+					return
+				end
+				self.connected = false
+				local listeners = self.signal.listeners
+				local index = table.find(listeners, self)
+				if index then
+					table.remove(listeners, index)
+				end
+			end
+			table.insert(self.listeners, connection)
+			return connection
+		end
+		function Signal:Wait()
+			local connection = nil
+			local runningThread = coroutine.running()
+			connection = self:Connect(function(...)
+				connection:Disconnect()
+				task.spawn(runningThread, ...)
+			end)
+			return coroutine.yield()
+		end
+		function Signal:Once(callback)
+			local connection = nil
+			connection = self:Connect(function(...)
+				connection:Disconnect()
+				callback(...)
+			end)
+			return connection
+		end
+		function Signal:Fire(...)
+			local currentListeners = { unpack(self.listeners) }
+			for i = 1, #currentListeners do
+				local listener = currentListeners[i]
+				if listener.connected then
+					task.spawn(listener.callback, ...)
+				end
+			end
+		end
+	end
+
+	local function httpGet(url)
+		if Request then
+			local okReq, res = pcall(Request, { Url = url, Method = "GET" })
+			if okReq and res then
+				if res.Success and type(res.Body) == "string" and res.Body ~= "" then
+					return true, res.Body
+				end
+				return false, "HTTP " .. tostring(res.StatusCode or "ERR")
+			end
+		end
+		local ok, body = pcall(function()
+			return game:HttpGet(url)
+		end)
+		if ok and type(body) == "string" and body ~= "" and body ~= "404: Not Found" then
+			return true, body
+		end
+		return false, tostring(body)
+	end
+
+	local function LoadWithVersion(srcName, fileName, selectversion, checkOnly, optional)
+		local cacheFile = FOLBASE .. fileName
+		local allowCache = Config.Loader.AllowCache ~= false and Config.Core.AllowCache ~= false
+		if allowCache and isfile(cacheFile) then
+			local success, func = pcall(function()
+				return loadstring(readfile(cacheFile))()
+			end)
+			if success and type(func) == "table" and func.Version == selectversion then
+				if checkOnly then
+					return true
+				end
+				return func.Function
+			end
+		end
+
+		if checkOnly then
+			return false
+		end
+		if string.sub(srcName, 1, 4) ~= "http" then
+			srcName = HTTPSBASE .. srcName
+		end
+
+		local function fail(code, detail)
+			if optional then
+				logError(code, tostring(fileName) .. " -> " .. tostring(detail))
+				return nil
+			end
+			ErrorKick(code, tostring(fileName) .. " -> " .. tostring(detail))
+			return nil
+		end
+
+		local okGet, source = httpGet(srcName)
+		if not okGet then
+			return fail("TTJY_REQ", source)
+		end
+
+		local success, func, compileErr = pcall(loadstring, source)
+		if success and type(func) == "function" then
+			local executed, loadc = pcall(func)
+			if executed and type(loadc) == "table" then
+				if loadc.Version == selectversion then
+					if allowCache then
+						if not isfolder(FOLBASE) then
+							makefolder(FOLBASE)
+						end
+						writefile(cacheFile, source)
+					end
+					return loadc.Function
+				end
+				return fail("TTJY_VCache1", "expected " .. tostring(selectversion) .. ", got " .. tostring(loadc.Version))
+			end
+			return fail("TTJY_VCache3", loadc)
+		end
+		return fail("TTJY_VCache2", compileErr or func)
+	end
+
+	local function WelcomeExport()
+		local Response = {}
+		if Request then
+			local DiscordAPI = HTTPSBASE .. "discord.com/api/v10/invites/" .. DINVITE .. "?with_counts=true&with_expiration=true"
+			local ok, res = pcall(function()
+				local raw = Request({
+					Url = DiscordAPI,
+					Method = "GET",
+					Headers = { ["Accept"] = "application/json" },
+				})
+				return raw and raw.Body and HttpService:JSONDecode(raw.Body)
+			end)
+			if ok and type(res) == "table" then
+				Response = res
+			end
+		end
+
+		local headerEntry = nil
+		if Response and Response.guild then
+			local desc = ' <font color="#52525b">•</font> Member Count : ' .. tostring(Response.approximate_member_count) .. '\n <font color="#16a34a">•</font> Online Count : ' .. tostring(Response.approximate_presence_count)
+			headerEntry = { type = "Paragraph", EN = Response.guild.name, EN2 = desc, Image = "TTJYStudio", ImageSize = 84 }
+		else
+			headerEntry = { type = "Paragraph", EN = "Error when receiving information about the Discord server", EN2 = HttpService:JSONEncode(Response), Icon = "triangle-alert", Size = 26, Color = "Red" }
+		end
+
+		return {
+			headerEntry,
+			{ type = "Space" },
+			{ type = "Divider" },
+			{ type = "Space" },
+			{ type = "Paragraph", EN = "TTJY", EN2 = "The owner of TTJY Studio & Main Developer." },
+			{ type = "Paragraph", EN = "ADK HUB", EN2 = "Integrated & Keyless by ADK HUB." },
+		}
+	end
+
+	GG.Configs = Config
+	GG.LoaderSettings = Config.Loader
+	GG.LogError = logError
+	GG.ErrorKick = ErrorKick
+	GG.Kick = Kick
+	GG.Signal = Signal
+	GG.WelcomeExport = WelcomeExport
+	GG.LoadWithVersion = LoadWithVersion
+
+	LoaderProgressValue = 25
+	RefreshLoaderUI()
+
+	if not Config.Loader.SkipBypass and not Config.Core.SkipBypass then
+		local acInit = LoadWithVersion(HTTPSBASE .. GITBASE2 .. "APIs/MultiAC.lua", "MultiAC.lua", "TTJYStudioERA@MultiAC#1.2")
+		if not acInit or not acInit() then
+			return ErrorKick("TTJYD_AC")
+		end
+	end
+	if GG.API_Only then
+		return
+	end
+
+	LoaderProgressValue = 50
+	RefreshLoaderUI()
+
+	local badNet = Config.Loader.BadNetwork or Config.Core.BadNetwork
+	local scaryAC = Config.Loader.ScaryAC or Config.Core.ScaryAC
+	local logoPath = FOLBASE .. "TTJYStudio.png"
+	local bannerPath = FOLBASE .. "TTJYBanner.png"
+
+	if not badNet and not scaryAC then
+		if not isfolder(FOLBASE) then
+			makefolder(FOLBASE)
+		end
+		local function fetchAsset(url, path)
+			if isfile(path) or not Request then
+				return
+			end
+			local ok, res = pcall(Request, { Url = url, Method = "GET" })
+			if ok and res and res.Success and res.Body then
+				writefile(path, res.Body)
+			end
+		end
+		fetchAsset(HTTPSBASE .. ASSETBASE .. "TTJYStudio.png", logoPath)
+		fetchAsset(HTTPSBASE .. GITBASE2 .. "TJYS.png", bannerPath)
+	end
+
+	local function loadCustomAsset(path)
+		if not (getcustomasset and not badNet and not scaryAC and isfile(path)) then
+			return ""
+		end
+		local ok, asset = pcall(getcustomasset, path)
+		return ok and asset or ""
+	end
+
+	local TTJYLogo = loadCustomAsset(logoPath)
+	local TTJYBanner = loadCustomAsset(bannerPath)
+	local Rmine = nil
+	local streamerRefreshers = {}
+
+	local function SetStreamerMode(state)
+		if state ~= nil then
+			local flag = (state == true)
+			Config.Loader.StreamerMode = flag
+			Config.Core.StreamerMode = flag
+		end
+		for i = 1, #streamerRefreshers do
+			streamerRefreshers[i]()
+		end
+	end
+
+	if not scaryAC and not Workspace:GetAttribute("TJYS_RC") then
+		task.spawn(function()
+			local menuFn = LoadWithVersion(HTTPSBASE .. GITBASE2 .. "APIs/Menu.lua", "TTJYMenu.lua", "TTJYStudioERA@Menu#1.0", false, true)
+			if type(menuFn) == "function" then
+				menuFn({
+					GG = GG,
+					SetClip = SetClip,
+					Banner = TTJYBanner,
+					Device = UIS.TouchEnabled and not UIS.KeyboardEnabled and "Mobile" or "PC",
+					GameId = GameId,
+					PlaceId = PlaceId,
+					OnClipper = function(m)
+						Rmine = m
+					end,
+				})
+			end
+		end)
+	end
+
+	local LoadingSignal = Signal.new()
+	LoadingSignal:Connect(function(data)
+		local kind = type(data)
+		if kind == "number" then
+			LoaderProgressValue = math.clamp(data, 0, 100)
+			RefreshLoaderUI()
+		elseif kind == "string" then
+			StatusText1.Text = data
+		end
+	end)
+
+	GG.SetStreamerMode = SetStreamerMode
+	GG.LoadingSignal = LoadingSignal
+
+	LoaderProgressValue = 80
+	RefreshLoaderUI()
+
+	-- دمج قائمة KeyLoad داخل FreeLoad لإلغاء نظام المفاتيح بالكامل
+	local FreeLoad = {
+		[7597195391] = { File = "Universal", Version = "OptzSnapshot2" },
+		[5527989791] = { File = "5527989791", Version = "TTJYStudioERA@5527989791#1.1" },
+		[2294168059] = { File = "2294168059", Version = "TTJYStudioERA@2294168059#1.4" },
+		[1235188606] = { File = "1235188606", Version = "TTJYStudioERA@1235188606#1.8" },
+		[1831550657] = { File = "1831550657", Version = "TTJYStudioERA@1831550657#1.6" },
+		[10774764208] = { File = "10774764208", Version = "TTJYStudioERA@10774764208#1.4" },
+		[3647333358] = { File = "3647333358", Version = "TTJYStudioERA@3647333358#1.1" },
+		[9294074907] = { File = "9294074907", Version = "TTJYStudioERA@9294074907#1.1" },
+		[5995470825] = { File = "5995470825", Version = "TTJYStudioERA@5995470825#1.1" },
+		[6331902150] = { File = "6331902150", Version = "TTJYStudioERA@6331902150#1.0" },
+		[10773487349] = { File = "10773487349", Version = "TTJYStudioERA@10773487349#1.0" },
+	}
+
+	local targetEntry = FreeLoad[GameId] or FreeLoad[7597195391]
+	local resolveFile = targetEntry.File .. ".lua"
+	local modFn = LoadWithVersion(HTTPSBASE .. GITBASE2 .. "ListFile/" .. resolveFile, resolveFile, targetEntry.Version)
+
+	LoaderProgressValue = 100
+	RefreshLoaderUI()
+
+	if type(modFn) == "function" then
+		local exec = modFn()
+		if type(exec) == "function" then
+			pcall(exec)
+		end
+	end
+end
+
+conn(RunLoaderBtn.MouseButton1Click, function()
+	task.spawn(StartTTJYLoader)
+end)
